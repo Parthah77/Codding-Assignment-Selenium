@@ -60,3 +60,63 @@ package introduction1;
 	        driver.quit();
 	    }
 	}
+
+	---------------------------------------------------------------------------------------------------------------------------------------
+package introduction1;
+
+import org.openqa.selenium.*;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+public class DynamicLoadTest {
+
+    public static void main(String[] args) throws Exception {
+
+        // Headless Chrome
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--headless=new");
+        WebDriver driver = new ChromeDriver(options);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        driver.get("https://the-internet.herokuapp.com/dynamic_loading/2");
+        // Click Start
+        driver.findElement(By.cssSelector("#start button")).click();
+        // Wait for Hello World
+        WebElement text = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(By.id("finish"))
+        );
+        //Assert text
+        String expectedText = "Hello World!";
+        String actualText = text.getText();
+
+        if (actualText.equals(expectedText)) {
+            System.out.println("Text verified successfully");
+        } else {
+            System.out.println("Text verification failed");
+        }
+
+        //screenshots folder creating
+        File folder = new File("screenshots");
+        if (!folder.exists()) {
+            folder.mkdir();
+        }
+        //screensht capture
+        String timestamp = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
+        File screenshot = ((TakesScreenshot) driver)
+                .getScreenshotAs(OutputType.FILE);
+        File destination = new File(
+                "screenshots/DynamicLoading_" + timestamp + ".png");
+        Files.copy(screenshot.toPath(), destination.toPath());
+        System.out.println("Screenshot saved at: " + destination.getAbsolutePath());
+        driver.quit();
+    }
+}
+
